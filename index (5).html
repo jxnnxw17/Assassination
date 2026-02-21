@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Nightfall Riddles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#8b0000;--red-dim:#6b0000;--red-bright:#c0000a;
+  --red-glow:rgba(139,0,0,0.15);
+  --text:#c8c0b8;--text-dim:#6a6258;--text-bright:#ede5dd;--text-ghost:#3a3530;
+  --border:rgba(255,255,255,0.07);--border-red:rgba(139,0,0,0.3);
+}
+html{scroll-behavior:smooth}
+body{background:#000;color:var(--text);font-family:'EB Garamond',Georgia,serif;min-height:100vh;cursor:crosshair;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:#4a0000}
+
+/* CURSOR */
+#cur-dot{width:5px;height:5px;background:var(--red-bright);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:transform .08s;display:none}
+#cur-ring{width:28px;height:28px;border:1px solid rgba(192,0,10,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;display:none}
+
+/* GRAIN */
+#grain{position:fixed;inset:0;opacity:.038;pointer-events:none;z-index:200;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+background-size:180px;animation:grain .4s steps(1) infinite}
+@keyframes grain{0%{background-position:0 0}10%{background-position:-5% -10%}20%{background-position:-15% 5%}30%{background-position:7% -25%}40%{background-position:-5% 25%}50%{background-position:-15% 10%}60%{background-position:15% 0}70%{background-position:0 15%}80%{background-position:3% 35%}90%{background-position:-10% 10%}}
+
+/* VIGNETTE */
+#vignette{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.92) 100%);pointer-events:none;z-index:2}
+
+/* BG */
+#story-bg{position:fixed;inset:0;background-size:cover;background-position:center;z-index:0;transition:opacity 2s ease,filter 2s ease;opacity:0}
+#story-bg.show{opacity:1;filter:grayscale(100%) brightness(.16) contrast(1.3)}
+
+/* PARTICLES */
+#particle-layer{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+@keyframes fall{0%{transform:translateY(-10px);opacity:0}10%{opacity:1}90%{opacity:.7}100%{transform:translateY(110vh);opacity:0}}
+
+/* BLOOD */
+@keyframes drip{0%{transform:scaleY(0);opacity:.9}60%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1) translateY(50px);opacity:0}}
+.blood-drip{position:fixed;top:0;width:2px;border-radius:0 0 3px 3px;background:linear-gradient(to bottom,#8b0000,#350000);transform-origin:top;pointer-events:none;z-index:201;animation:drip linear forwards}
+
+/* TOAST */
+#toast-wrap{position:fixed;bottom:28px;right:28px;z-index:9990;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(8,0,0,.95);border:1px solid var(--border-red);color:var(--text);font-family:'EB Garamond',serif;font-size:.85rem;padding:11px 18px;animation:tin .3s ease;letter-spacing:.04em}
+.toast.out{animation:tout .3s ease forwards}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tout{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(16px)}}
+
+/* LAYOUT */
+#app{min-height:100vh;position:relative;z-index:5}
+.container{max-width:820px;margin:0 auto;padding:0 28px}
+
+/* HEADER */
+.header{padding:68px 0 48px;text-align:center}
+.hdr-ornament{display:flex;align-items:center;gap:20px;justify-content:center;margin-bottom:28px}
+.hdr-ornament::before,.hdr-ornament::after{content:'';flex:1;height:1px}
+.hdr-ornament::before{background:linear-gradient(to right,transparent,var(--red-dim))}
+.hdr-ornament::after{background:linear-gradient(to left,transparent,var(--red-dim))}
+.sigil{width:44px;height:44px;border:1px solid var(--red-dim);display:flex;align-items:center;justify-content:center;transform:rotate(45deg);position:relative;flex-shrink:0}
+.sigil::before{content:'';width:14px;height:14px;background:var(--red-dim);border-radius:1px}
+.sigil-inner{position:absolute;inset:6px;border:1px solid rgba(139,0,0,.3)}
+h1.logo{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,7vw,4.6rem);font-weight:400;color:var(--text-bright);letter-spacing:.06em;line-height:1}
+h1.logo em{color:var(--red-bright);font-style:italic}
+.logo-sub{font-size:.75rem;letter-spacing:.4em;text-transform:uppercase;color:var(--red-dim);margin-top:14px}
+.logo-tagline{font-style:italic;font-size:1rem;color:var(--text-dim);margin-top:10px}
+.hdr-drop{width:1px;height:52px;background:linear-gradient(to bottom,var(--red-dim),transparent);margin:24px auto 0}
+
+/* FILTER */
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.filter-lbl{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-ghost);margin-right:4px}
+.filter-btn{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:'EB Garamond',serif;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;padding:8px 18px;cursor:pointer;transition:all .25s}
+.filter-btn:hover{border-color:var(--border-red);color:var(--text)}
+.filter-btn.active{border-color:var(--red-dim);color:var(--red-bright);background:var(--red-glow)}
+
+/* LIST HEAD */
+.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--text-dim)}
+
+/* STORY CARD */
+.story-card{position:relative;margin-bottom:3px;cursor:pointer;overflow:hidden;border:1px solid var(--border);transition:border-color .4s,transform .25s;background:rgba(0,0,0,.65)}
+.story-card:hover{border-color:var(--red-dim);transform:translateX(3px)}
+.sc-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(100%) brightness(.09) contrast(1.4);transition:filter .6s,transform .7s;transform:scale(1.06)}
+.story-card:hover .sc-bg{filter:grayscale(60%) brightness(.22) contrast(1.2);transform:scale(1)}
+.sc-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.2) 100%)}
+.sc-inner{position:relative;z-index:1;padding:24px 30px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.sc-left{flex:1;min-width:0}
+.sc-meta{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.sc-num{font-family:'Playfair Display',serif;font-size:.65rem;letter-spacing:.22em;color:var(--red-dim)}
+.sc-env-tag{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(139,0,0,.5);border:1px solid rgba(139,0,0,.2);padding:2px 8px}
+.sc-played{font-size:.56rem;color:rgba(0,160,0,.55);letter-spacing:.12em}
+.sc-title{font-family:'Playfair Display',serif;font-size:1.32rem;font-weight:400;color:var(--text-bright);margin-bottom:8px;line-height:1.2}
+.sc-teaser{font-size:.9rem;color:#787068;font-style:italic;line-height:1.62;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-right{flex-shrink:0;text-align:center}
+.diff-num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--red);line-height:1;display:block}
+.diff-lbl{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-ghost)}
+.diff-pips{display:flex;gap:2px;margin-top:5px;justify-content:center}
+.diff-pip{width:3px;height:3px;border-radius:50%;background:#1a0000}
+.diff-pip.on{background:var(--red)}
+.sc-foot{position:relative;z-index:1;padding:0 30px 12px}
+.sc-ambience{font-size:.58rem;color:rgba(139,0,0,.42);letter-spacing:.14em;text-transform:uppercase}
+.sc-line{position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--red-dim),transparent);transform:scaleX(0);transition:transform .4s;transform-origin:center}
+.story-card:hover .sc-line{transform:scaleX(1)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease forwards}
+.d1{animation-delay:.05s;opacity:0}.d2{animation-delay:.1s;opacity:0}.d3{animation-delay:.15s;opacity:0}.d4{animation-delay:.2s;opacity:0}
+
+/* BACK BTN */
+.back-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;font-family:'EB Garamond',serif;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;padding:0 0 32px;display:flex;align-items:center;gap:10px;transition:color .2s}
+.back-btn:hover{color:var(--red)}
+
+/* ROLE */
+.eyebrow{font-size:.68rem;letter-spacing:.32em;text-transform:uppercase;color:var(--red-dim);margin-bottom:10px;display:block}
+.panel-title{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,4vw,2.5rem);font-weight:400;color:var(--text-bright);margin-bottom:8px;line-height:1.15}
+.panel-teaser{font-style:italic;color:var(--text-dim);font-size:.96rem;line-height:1.65;margin-bottom:4px}
+.env-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(139,0,0,.2);padding:5px 14px;margin:14px 0 28px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(139,0,0,.6)}
+.panel-rule{height:1px;background:var(--border);margin:24px 0 28px}
+.role-intro{font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--text-ghost);margin-bottom:24px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:48px}
+.role-card{border:1px solid var(--border);padding:38px 22px 30px;cursor:pointer;text-align:center;background:none;color:inherit;font-family:inherit;position:relative;overflow:hidden;transition:border-color .3s}
+.role-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--red-glow),transparent);opacity:0;transition:opacity .4s}
+.role-card:hover::before{opacity:1}
+.role-card:hover{border-color:var(--red-dim)}
+.role-icon{font-size:2.2rem;display:block;margin-bottom:16px}
+.role-name{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--text-bright);display:block;margin-bottom:9px}
+.role-desc{font-size:.8rem;color:var(--text-dim);line-height:1.55;font-style:italic}
+
+/* GAME */
+.game-top{padding-bottom:26px;margin-bottom:32px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.music-widget{display:flex;align-items:center;gap:9px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim)}
+.music-bars{display:flex;align-items:flex-end;gap:2px;height:16px}
+.mbar{width:2px;background:var(--red-dim);border-radius:1px}
+.mbar:nth-child(1){animation:mb .8s ease-in-out infinite;animation-delay:0s}
+.mbar:nth-child(2){animation:mb .8s ease-in-out infinite;animation-delay:.15s}
+.mbar:nth-child(3){animation:mb .8s ease-in-out infinite;animation-delay:.3s}
+.mbar:nth-child(4){animation:mb .8s ease-in-out infinite;animation-delay:.45s}
+.mbar:nth-child(5){animation:mb .8s ease-in-out infinite;animation-delay:.6s}
+@keyframes mb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.env-strip{display:flex;align-items:center;gap:12px;padding:9px 16px;border:1px solid rgba(139,0,0,.12);background:rgba(139,0,0,.04);margin-bottom:26px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(139,0,0,.5)}
+
+/* STATS */
+.stats-banner{display:flex;gap:2px;margin-bottom:28px}
+.stat-block{flex:1;border:1px solid var(--border);padding:13px 10px;text-align:center;background:rgba(0,0,0,.4)}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.5rem;display:block;line-height:1}
+.stat-lbl{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-ghost);margin-top:4px;display:block}
+
+/* RIDDLE */
+.riddle-box{border:1px solid var(--border);border-left:2px solid var(--red-dim);padding:32px 36px;margin-bottom:24px;background:rgba(0,0,0,.55);position:relative}
+.riddle-bq{font-family:'Playfair Display',serif;font-size:6rem;color:rgba(139,0,0,.08);position:absolute;top:-14px;left:14px;line-height:1;pointer-events:none;user-select:none}
+.riddle-text{font-size:1.04rem;line-height:1.9;color:#b5ada5;font-style:italic;position:relative;z-index:1}
+.riddle-foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.riddle-diff{font-size:.7rem;letter-spacing:.15em;color:var(--red-dim)}
+.riddle-env{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-ghost)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.tw-cur{display:inline-block;width:2px;height:1em;background:var(--red-dim);margin-left:2px;vertical-align:text-bottom;animation:blink .9s infinite}
+
+/* ACTIONS */
+.action-row{display:flex;gap:10px;margin-bottom:34px;flex-wrap:wrap}
+.act-btn{border:1px solid rgba(139,0,0,.3);background:none;color:var(--red);font-family:'EB Garamond',serif;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;padding:10px 20px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .25s;position:relative;overflow:hidden}
+.act-btn::after{content:'';position:absolute;inset:0;background:var(--red-glow);opacity:0;transition:opacity .2s}
+.act-btn:hover::after,.act-btn.active::after{opacity:1}
+.act-btn.active{border-color:var(--red)}
+.act-btn.dim{color:var(--text-dim);border-color:var(--border)}
+.act-btn.dim:hover{color:var(--red);border-color:var(--red-dim)}
+.act-btn-inner{position:relative;z-index:1;display:flex;align-items:center;gap:8px}
+.act-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.active .act-dot{animation:dp .85s infinite}
+@keyframes dp{0%,100%{transform:scale(1)}50%{transform:scale(1.9);opacity:.5}}
+
+/* HINTS */
+.hint-box{margin-bottom:34px;border:1px solid var(--border);background:rgba(0,0,0,.4)}
+.hint-header{padding:13px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.hint-title{font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--text-dim)}
+.hint-count{font-size:.64rem;color:var(--red-dim)}
+.hint-item{padding:11px 20px;border-bottom:1px solid rgba(255,255,255,.02);font-size:.92rem;color:var(--text-dim);font-style:italic;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .25s;user-select:none;list-style:none}
+.hint-item:last-child{border-bottom:none}
+.hint-item:hover:not(.revealed){background:rgba(139,0,0,.04);color:rgba(139,0,0,.5)}
+.hint-item.revealed{color:var(--text)}
+.hint-marker{font-size:.75rem;flex-shrink:0;width:14px;text-align:center}
+.hint-item.revealed .hint-marker{color:var(--red-dim)}
+.hint-item:not(.revealed) .hint-marker{color:var(--text-ghost)}
+
+/* GM SECTION */
+.sec-sep{font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.sec-sep::after{content:'';flex:1;height:1px;background:var(--border)}
+.ctr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.ctr-btn{padding:15px 8px;border:1px solid;background:none;cursor:pointer;font-family:'Playfair Display',serif;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .18s}
+.ctr-btn:active{transform:scale(.96)}
+.ctr-ja{border-color:rgba(0,100,0,.3);color:#4a8a4a}.ctr-ja:hover{background:rgba(0,90,0,.08);border-color:#4a8a4a}
+.ctr-nein{border-color:rgba(139,0,0,.3);color:var(--red)}.ctr-nein:hover{background:var(--red-glow);border-color:var(--red)}
+.ctr-irr{border-color:rgba(110,100,0,.3);color:#8a8020}.ctr-irr:hover{background:rgba(90,80,0,.07);border-color:#8a8020}
+.ctr-num{font-size:2.1rem;line-height:1}
+.ctr-name{font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;opacity:.65;font-family:'EB Garamond',serif}
+.ctr-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-bottom:26px}
+.ctr-total{font-size:.74rem;color:var(--text-dim)}
+.ctr-reset{font-size:.7rem;color:var(--text-dim);cursor:pointer;background:none;border:none;font-family:inherit;letter-spacing:.08em;transition:color .2s}
+.ctr-reset:hover{color:var(--red)}
+
+/* TIMER */
+.round-timer{display:flex;align-items:center;gap:16px;padding:13px 18px;border:1px solid var(--border);margin-bottom:26px;background:rgba(0,0,0,.4);flex-wrap:wrap}
+.timer-clock{font-family:'Playfair Display',serif;font-size:2.1rem;color:var(--red);letter-spacing:.05em;min-width:75px}
+@keyframes pulse-warn{0%,100%{opacity:1}50%{opacity:.3}}
+.timer-clock.warn{animation:pulse-warn .5s infinite;color:#c04000}
+.timer-controls{display:flex;gap:8px}
+.timer-btn{background:none;border:1px solid var(--border-red);color:var(--red-dim);font-family:'EB Garamond',serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:6px 13px;cursor:pointer;transition:all .2s}
+.timer-btn:hover{background:var(--red-glow);border-color:var(--red)}
+.timer-lbl{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-ghost);margin-bottom:5px}
+.timer-presets{display:flex;gap:5px;flex-wrap:wrap}
+.preset-btn{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:'EB Garamond',serif;font-size:.68rem;letter-spacing:.1em;padding:4px 10px;cursor:pointer;transition:all .2s}
+.preset-btn:hover,.preset-btn.sel{border-color:var(--red-dim);color:var(--red)}
+
+/* REVEAL */
+.timer-section{margin-top:28px;padding-top:26px;border-top:1px solid var(--border)}
+.prog-wrap{margin-bottom:14px}
+.prog-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase}
+.prog-row span:first-child{color:var(--text-dim)}
+.prog-row span:last-child{color:var(--red-dim)}
+.prog-track{height:2px;background:#1a0000;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(to right,var(--red-dim),var(--red-bright))}
+.reveal-btn{width:100%;padding:21px 22px;background:none;border:1px solid rgba(139,0,0,.22);cursor:pointer;font-family:'Playfair Display',serif;font-size:.95rem;color:var(--red-dim);letter-spacing:.1em;position:relative;overflow:hidden;transition:border-color .3s;display:flex;align-items:center;justify-content:center;gap:12px;user-select:none;-webkit-user-select:none}
+.reveal-btn:hover{border-color:rgba(139,0,0,.45)}
+.reveal-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(139,0,0,.1);pointer-events:none}
+.reveal-btn-text{position:relative;z-index:1}
+.solution-box{border:1px solid rgba(139,0,0,.15);border-left:2px solid var(--red-dim);padding:28px 34px;margin-top:14px;background:rgba(20,0,0,.35);animation:fadeUp .6s ease}
+.solution-eyebrow{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--red-dim);margin-bottom:15px;display:block}
+.solution-text{font-size:.97rem;line-height:1.95;color:#a5a09a}
+
+/* FOOTER */
+.page-footer{margin-top:80px;padding:26px 0 50px;border-top:1px solid var(--border);text-align:center;font-size:.66rem;color:rgba(139,0,0,.28);letter-spacing:.22em;text-transform:uppercase}
+.footer-orn{margin-bottom:8px;opacity:.3;font-size:.9rem}
+
+@media(max-width:560px){
+  .role-grid{grid-template-columns:1fr}
+  .riddle-box{padding:20px 16px}
+  .game-top{flex-direction:column;align-items:flex-start}
+  .sc-inner{padding:16px 18px}
+  .round-timer{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="grain"></div>
+<div id="vignette"></div>
+<div id="story-bg"></div>
+<div id="particle-layer"></div>
+<div id="toast-wrap"></div>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+var STORIES = [
+  {id:1,title:"Das letzte Abendmahl",difficulty:4,env:"Küche",envIcon:"🍽",envType:"indoor",
+  ambience:"Tiefes Grollen · Blut tropft",musicType:"drone_low",particle:null,
+  bg:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400&q=80",
+  teaser:"Die Familie kam jeden Sonntag zum Essen zusammen. Bis zu dem Sonntag, an dem der Koch merkte, dass er keinen Hunger mehr hatte.",
+  riddle:"Ein berühmter Koch bereitet jahrelang jeden Sonntag das Familienessen zu. Eines Tages bemerkt er beim Kochen, dass er selbst keinen Hunger mehr verspürt — obwohl er seit zwei Tagen nichts gegessen hat. Er serviert das Essen dennoch. Alle essen. Alle loben das Essen. Am nächsten Morgen sind alle tot. Der Koch lebt.",
+  solution:"Der Koch hatte seit Jahren unwissentlich eine seltene Erkrankung: Sein Körper produzierte ein Enzym, das in Kombination mit Hitze ein geruchloses Nervengift erzeugte — ausschließlich wenn er sein eigenes Blut einbrachte. Er hatte sich beim Schneiden in den Finger geschnitten und das Blut war ins Essen geraten. Das Gift wirkte nur auf eine bestimmte Blutgruppe. Der Koch hatte eine andere. Nur seine Kernfamilie hatte alle dieselbe Blutgruppe. Er hatte sie jahrelang langsam vergiftet, ohne es zu wissen. An diesem Abend war die Dosis endlich hoch genug.",
+  hints:["Der Koch hat sich kurz zuvor verletzt.","Die Familie teilte ein bestimmtes biologisches Merkmal.","Das Gift entstand durch eine chemische Reaktion — keine Absicht."]},
+
+  {id:2,title:"Die Stimme unter dem Bett",difficulty:5,env:"Kinderzimmer",envIcon:"🛏",envType:"indoor",
+  ambience:"Kinderlied verlangsamt · Atemgeräusche",musicType:"child_lullaby",particle:null,
+  bg:"https://images.unsplash.com/photo-1505778276668-26b3ff7af103?w=1400&q=80",
+  teaser:"Das Mädchen sprach jeden Abend mit jemandem unter ihrem Bett. Die Eltern dachten, es sei Fantasie.",
+  riddle:"Ein siebenjähriges Mädchen spricht jeden Abend laut mit 'jemandem unter ihrem Bett'. Die besorgten Eltern finden nie jemanden. Das Mädchen beschreibt die Person stets gleich: 'Eine alte Frau, die weint und mich bittet, nicht so laut zu atmen.' Nach drei Monaten findet man das Mädchen morgens nicht in seinem Bett. Nur eine Notiz liegt auf dem Kissen: 'Sie hat mich gefragt, ob ich runterkommen möchte.'",
+  solution:"Das Haus war auf einem alten Gräberfeld gebaut worden. Die Überreste einer Frau lagen direkt unter dem Kinderzimmer. Das Mädchen hatte tatsächlich Geräusche gehört: Das Haus sank minimal ab und durch eine Hohlstelle im Fundament übertrug sich das Grollen des Erdreichs als stimmartige Frequenz. Aber das erklärt nicht die Notiz. Die Notiz war in der Handschrift der toten Frau geschrieben. Das wurde erst klar, als man ihre Dokumente aus dem Archiv zog. Das Mädchen war nie wieder aufgetaucht.",
+  hints:["Das Haus steht auf etwas Altem.","Die Geräusche hatten zunächst eine physikalische Erklärung.","Die Handschrift auf der Notiz war der entscheidende Hinweis."]},
+
+  {id:3,title:"Der Fotograf",difficulty:6,env:"Verlassene Orte",envIcon:"📷",envType:"urban",
+  ambience:"Kameraverschluss · Rauschen",musicType:"static_pulse",particle:null,
+  bg:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=80",
+  teaser:"Er fotografierte nur Leerstand. Auf jedem seiner Bilder stand jemand im Hintergrund. Immer dieselbe Gestalt.",
+  riddle:"Ein Fotograf spezialisiert sich auf verlassene Orte. Nach Jahren bemerkt er: Auf jedem seiner Fotos steht im Hintergrund dieselbe Gestalt. Immer unscharf. Immer mit dem Rücken zur Kamera. Er zeigt die Fotos niemandem, bis ein Freund in sein Archiv schaut und fragt: 'Die Person trägt dieselbe Jacke wie du.'",
+  solution:"Der Fotograf hatte nach einem Autounfall jahrelang an Dissoziation gelitten. Er hatte die Orte in einem tranceartigen Zustand besucht und sich selbst fotografiert — von hinten, immer mit demselben Ritual, das er nicht erinnerte. Die Gestalt war er selbst. Als er das realisierte, entdeckte er Fotos von Orten, die er nie besucht hatte — darunter das Haus, in dem seine Frau drei Jahre zuvor gestorben war. Die Fotos zeigten ihn dort, in der Tatnacht. Er rief die Polizei. Bevor sie kamen, war er verschwunden. Das letzte Foto zeigte ihn — von hinten — im eigenen Wohnzimmer.",
+  hints:["Der Fotograf hatte nach einem Unfall jahrelange Gedächtnislücken.","Die Gestalt trug seine eigene Kleidung.","Das letzte Foto zeigte einen Ort, den er nie besucht hatte."]},
+
+  {id:4,title:"Zimmer 0",difficulty:7,env:"Psychiatrie",envIcon:"🏥",envType:"indoor",
+  ambience:"Verzerrter Herzschlag · Klopfen",musicType:"heartbeat_distorted",particle:null,
+  bg:"https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1400&q=80",
+  teaser:"Das Krankenhaus hatte Zimmer 1 bis 12. Nur der neue Pfleger fragte nach Zimmer 0.",
+  riddle:"Ein neuer Pfleger entdeckt auf dem Grundriss ein 'Zimmer 0' — zwischen Keller und Erdgeschoss. Niemand erwähnt es. Als er fragt, wechseln alle das Thema. Nach zwei Wochen hört er nachts regelmäßiges Klopfen — immer drei Schläge, Pause, drei Schläge — aus der Wand. Er bricht die Verkleidung auf. Dahinter: eine eingemauerte Tür. Er öffnet sie. Drei Tage später wird er selbst eingewiesen — er kann nicht mehr aufhören zu klopfen.",
+  solution:"Zimmer 0 hatte in den 1960er Jahren existiert — ein geheimes Isolationszimmer, in dem unheilbare Patienten eingemauert worden waren. Die letzte Patientin hatte jahrelang geklopft. Sie starb. Aber das Klopfmuster hatte sich durch jahrzehntelange Vibration in die Betonwände eingeschrieben — eine Frequenzfolge, die bei direktem Hören einen Zwangsmechanismus im Gehirn auslöste. Das war die Ansteckung, vor der man damals die anderen Patienten schützen wollte. Der Pfleger hatte zu lange und zu nah gehorcht.",
+  hints:["Das Zimmer wurde verborgen, nicht beseitigt.","Die Patientin litt an einer als ansteckend geltenden Störung.","Das Klopfmuster hatte eine neurologische Wirkung."]},
+
+  {id:5,title:"Die Frau ohne Schatten",difficulty:8,env:"Stadtpark",envIcon:"🌤",envType:"outdoor",
+  ambience:"Rückwärtschor · Flüstern",musicType:"reversed_choir",particle:null,
+  bg:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=1400&q=80",
+  teaser:"Er verliebte sich in sie im Winter. Im Sommer warf sie keinen Schatten. Im Herbst er auch nicht mehr.",
+  riddle:"Ein Mann verliebt sich in eine Frau. Monatelang passiert nichts Ungewöhnliches. Im Sommer, bei einem Picknick, fällt ihm auf: Die Frau wirft keinen Schatten. Er sagt nichts. Drei Monate später bemerken Freunde: Auch er wirft keinen mehr. Er selbst merkt es nicht. Als man ihm ein Foto zeigt — beide ohne Schatten — lacht er. Er findet das Foto schön.",
+  solution:"Die Frau war das Produkt eines Experiments mit Lichtbrechungssubstanzen. Ihr Körper hatte durch jahrelange Einnahme eines Medikaments die Lichtabsorption so verändert, dass sie keinen Schatten warf. Die Substanz war übertragbar durch Hautkontakt und Küsse. Er merkte es nicht, weil die Substanz auch die Selbstwahrnehmung der Anomalie unterdrückte. Im dritten Stadium würde Licht durch sie hindurchgehen — und dann würden auch seine Konturen verschwinden.",
+  hints:["Die Substanz war durch engen Kontakt übertragbar.","Das Medikament unterdrückte auch die Selbstwahrnehmung.","Im dritten Stadium löst man sich buchstäblich auf."]},
+
+  {id:6,title:"Der Wanderer im Schnee",difficulty:5,env:"Verschneiter Wald",envIcon:"❄️",envType:"snow",
+  ambience:"Eisiger Wind · Knackendes Holz",musicType:"blizzard",particle:"snow",
+  bg:"https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=1400&q=80",
+  teaser:"Man fand ihn im Schnee, zehn Meter von seiner Haustür. Er hatte keine Schuhe an. Er lächelte.",
+  riddle:"Im tiefsten Winter wird ein Mann tot im Schnee gefunden — zehn Meter vor seiner Haustür. Er trägt keine Schuhe, keine Jacke. Sein Gesicht zeigt ein friedliches Lächeln. Die Temperatur betrug minus zwanzig Grad. Die Haustür ist von innen verriegelt. Im Haus ist alles ordentlich. Auf dem Küchentisch steht eine Tasse Tee — noch warm.",
+  solution:"Der Mann litt an paradoxem Auskleiden — einem realen Phänomen bei schwerer Unterkühlung. Das Gehirn glaubt in einem bestimmten Stadium zu verbrennen und befiehlt, Kleidung abzulegen. Er hatte die Haustür geöffnet, war nach draußen gegangen, hatte begonnen sich auszuziehen — und seine schwindenden Kräfte reichten noch, die Tür wieder zu verriegeln. Das Lächeln entstand durch das letzte Wärmeempfinden vor dem Tod. Der Tee war heiß, weil seine Frau ihn gekocht hatte — sie war im Keller und hörte ihn nicht. Sie fand ihn erst Stunden später.",
+  hints:["Das Phänomen hat einen medizinischen Namen.","Er hatte noch die Kraft, die Tür selbst zu verriegeln.","Das Lächeln ist kein Zufall — es ist ein bekanntes Symptom."]},
+
+  {id:7,title:"Das Lagerfeuer",difficulty:6,env:"Einsamer Wald",envIcon:"🌲",envType:"forest",
+  ambience:"Knisterndes Feuer · Äste brechen",musicType:"forest_dark",particle:"ash",
+  bg:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400&q=80",
+  teaser:"Vier Freunde machten ein Lagerfeuer. Am Morgen war einer weg. Die anderen drei erinnerten sich nicht an ihn.",
+  riddle:"Vier Freunde campen in einem Wald. Sie machen ein Lagerfeuer, trinken, reden. Am nächsten Morgen sind nur noch drei da. Niemand vermisst den Vierten. Als man ihnen ein Foto zeigt, auf dem alle vier am Feuer sitzen, sagen alle drei dasselbe: 'Die anderen drei kenne ich. Wer ist die vierte Person?' Sie erkennen ihren Freund nicht.",
+  solution:"Der vierte Freund hatte unbewusst eine parasitäre Pilzspore in das Essen eingebracht. Der Pilz Ophiocordyceps hatte in geringer Konzentration einen selektiven Effekt auf das fusiforme Gesichtsareal — das Gehirnareal für Gesichtserkennung. Er war nicht verschwunden — er saß beim Frühstück dabei. Er war nur für die anderen kein erkennbares Gesicht mehr. Er wanderte davon, weil er dachte, Fremde hätten sein Lager übernommen. Man fand ihn sechs Wochen später. Er erkannte sich selbst im Spiegel nicht.",
+  hints:["Niemand ist verschwunden — er war die ganze Zeit da.","Ein Pilz kann das menschliche Gehirn gezielt beeinflussen.","Das fusiforme Gesichtsareal ist für Gesichtserkennung zuständig."]},
+
+  {id:8,title:"Die Leuchtturmwärterin",difficulty:7,env:"Stürmische Nordsee",envIcon:"🌊",envType:"sea",
+  ambience:"Sturm & Wellen · Nebelhorn",musicType:"sea_storm",particle:"rain",
+  bg:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1400&q=80",
+  teaser:"Sie hütete den Leuchtturm allein. Jeden Abend winkte sie dem Schiff, das niemals ankam.",
+  riddle:"Eine Leuchtturmwärterin sieht jeden Abend dasselbe Schiff — es fährt langsam vorbei, ohne anzulegen. Sie winkt. Das Schiff winkt nie zurück. Nach zwanzig Jahren meldet sie sich bei den Behörden: Das Schiff brauche Hilfe. Die Behörden sind verwirrt: Das Schiff, das sie beschreibt, ist vor vierzig Jahren gesunken. Mit allen Besatzungsmitgliedern.",
+  solution:"Das Schiff hatte ein experimentelles Navigationssystem an Bord, das auf Lichtreflexion im Nebel basierte. Das System sendete nach dem Untergang weiterhin Signale — reflektierte Lichtmuster im Nebel, die die Konturen des Schiffs imitierten. Die Wärterin sah keine Geistererscheinung: Sie sah eine Lichtprojektion auf Nebelwände. Das Winken war das Schaukeln des Signals im Wind. Was niemand erklären konnte: Das System hatte keine Stromquelle. Es sendete aus dreißig Metern Tiefe. Und es sendete nur, wenn die Wärterin am Fenster stand.",
+  hints:["Das Schiff ist real — war es zumindest einmal.","Die Wärterin sah keine Geistererscheinung.","Das Signal hatte keine erklärbare Stromquelle."]},
+
+  {id:9,title:"Die Puppe",difficulty:8,env:"Verwaistes Dorf",envIcon:"🏚",envType:"village",
+  ambience:"Wind durch Holz · Tiefe Stille",musicType:"village_wind",particle:"ash",
+  bg:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&q=80",
+  teaser:"Das Dorf war seit dreißig Jahren verlassen. Die Puppe auf dem Fensterbrett war frisch gekauft.",
+  riddle:"Ein Journalist besucht ein seit dreißig Jahren verlassenes Dorf. In einem Haus findet er auf einem Fensterbrett eine Puppe — makellos sauber, ihre Kleidung neu, ein Modell das erst vor zwei Jahren auf den Markt kam. Das Haus hat keine Türklinke. Er verlässt es durch ein Fenster. Am nächsten Tag ist die Puppe weg. Auf dem Fensterbrett liegt sein eigener Presseausweis.",
+  solution:"Das Dorf war Teil eines staatlichen Zeugenschutzprogramms. Einige Bewohner lebten in den Untergeschossen der Häuser, ohne Licht nach außen zu zeigen. Die Puppe war ein Warnsignal: Wurde jemand entdeckt, wurde eine Puppe als Code platziert. Der Presseausweis war eine Botschaft: Wir wissen, wer du bist. Geh. Rede nicht. Der Journalist schrieb nie eine Reportage über das Dorf.",
+  hints:["Das Dorf ist nicht so verlassen wie es wirkt.","Die Puppe ist ein Code — aber für wen?","Der Journalist wurde die ganze Zeit beobachtet."]},
+
+  {id:10,title:"Der letzte Zug",difficulty:9,env:"Nächtlicher Bahnhof",envIcon:"🚉",envType:"urban",
+  ambience:"Zuggeräusche · Echoende Stille",musicType:"train_ghost",particle:null,
+  bg:"https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=1400&q=80",
+  teaser:"Der Zug kam jeden Abend um 23:47 Uhr. Laut Fahrplan war die Strecke seit 1987 gesperrt.",
+  riddle:"Ein Bahnhofsbeamter berichtet: Jeden Abend um genau 23:47 Uhr fährt ein Zug auf Gleis 7 ein — ohne Passagiere, ohne Fahrer. Der Zug hält drei Minuten, dann fährt er weiter. Laut offiziellen Akten ist Gleis 7 seit 1987 gesperrt. Der Beamte filmt den Zug. Auf dem Video ist um 23:47 Uhr — nichts. Nur er selbst, der in die Dunkelheit starrt.",
+  solution:"Der Beamte hatte 1987 als junger Weichensteller einen fatalen Fehler gemacht: Er hatte ein Signal übersehen, was zur Kollision zweier Züge führte. 34 Menschen starben. Er hatte alles verdrängt und arbeitete dreißig Jahre später am selben Bahnhof unter anderem Namen. Der Geisterzug war eine Trauma-Halluzination — detailgenau repliziert von seinem Unterbewusstsein. 23:47 Uhr war der Moment der Kollision. Das Video zeigt nichts, weil der Zug nur für ihn existierte. Als man ihm die alten Akten zeigte, sagte er nur: 'Ich kannte alle Namen auf der Liste.' Er hatte sie nie vergessen.",
+  hints:["Der Zug existiert — aber nur für eine Person.","23:47 Uhr ist kein zufälliges Datum.","Die Vergangenheit des Beamten ist der Schlüssel."]}
+];
+
+var ENV_LABELS = {all:"Alle",indoor:"Innen",outdoor:"Draußen",snow:"Schnee",forest:"Wald",sea:"Meer",urban:"Stadt",village:"Dorf"};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+var state = {
+  screen: "list",
+  story: null,
+  role: null,
+  speaking: false,
+  muted: false,
+  revealed: false,
+  revealPct: 0,
+  revealing: false,
+  counts: {ja:0, nein:0, irr:0},
+  hints: [],
+  musicOn: false,
+  played: [],
+  filter: "all",
+  twText: "",
+  twIdx: 0,
+  twDone: true,
+  timerSecs: 0,
+  timerRunning: false,
+  timerPreset: null,
+  audio: null,
+  rafId: null,
+  revStartTime: null,
+  twInterval: null,
+  timerInterval: null
+};
+
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════
+function createAudio(type) {
+  var ctx = new (window.AudioContext || window.webkitAudioContext)();
+  var master = ctx.createGain();
+  master.gain.setValueAtTime(0, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 3);
+  master.connect(ctx.destination);
+  var nodes = [], timers = [];
+
+  function mkNoise(dur, loop) {
+    var b = ctx.createBuffer(1, ctx.sampleRate * (loop ? 4 : dur), ctx.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var s = ctx.createBufferSource(); s.buffer = b; s.loop = loop; s.start(); nodes.push(s); return s;
+  }
+  function mkOsc(fr, tp, g) {
+    var o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = tp; o.frequency.value = fr; gn.gain.value = g;
+    o.connect(gn); gn.connect(master); o.start(); nodes.push(o); return {o:o, gn:gn};
+  }
+  function mkFilt(src, tp, fr, Q, g) {
+    var f = ctx.createBiquadFilter(), gn = ctx.createGain();
+    f.type = tp; f.frequency.value = fr;
+    if (Q) f.Q.value = Q;
+    gn.gain.value = g != null ? g : 1;
+    src.connect(f); f.connect(gn); gn.connect(master);
+  }
+
+  if (type === "drone_low") {
+    [40,60,80].forEach(function(fr, i) {
+      var r = mkOsc(fr, "sawtooth", 0.28 - i*0.08);
+      r.o.frequency.linearRampToValueAtTime(fr - i*0.2, ctx.currentTime + 10);
+    });
+    function sched() {
+      var b = ctx.createBuffer(1, ctx.sampleRate*0.1, ctx.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(ctx.sampleRate*0.02));
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 80;
+      var g = ctx.createGain(); g.gain.value = 0.55;
+      s.connect(f); f.connect(g); g.connect(master); s.start(); nodes.push(s);
+      timers.push(setTimeout(sched, 2200 + Math.random()*900));
+    } sched();
+  }
+  if (type === "child_lullaby") {
+    var notes = [261.6,293.7,329.6,349.2,392,349.2,329.6,261.6];
+    function playMelody() {
+      var now = ctx.currentTime + 0.1;
+      notes.forEach(function(fr, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = fr*0.95 + Math.random()*4;
+        g.gain.setValueAtTime(0, now+i*0.4);
+        g.gain.linearRampToValueAtTime(0.12, now+i*0.4+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now+i*0.4+0.65);
+        o.connect(g); g.connect(master); o.start(now+i*0.4); o.stop(now+i*0.4+0.8); nodes.push(o);
+      });
+    }
+    playMelody();
+    var iv = setInterval(playMelody, notes.length*400+1600);
+    timers.push({c: function(){ clearInterval(iv); }});
+    mkFilt(mkNoise(4,true), "bandpass", 400, 0.5, 0.03);
+  }
+  if (type === "static_pulse") {
+    mkFilt(mkNoise(3,true), "highpass", 2000, null, 0.08);
+    var r = mkOsc(1200, "square", 0.05);
+    var lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 0.4; lg.gain.value = 0.04;
+    lfo.connect(lg); lg.connect(r.gn.gain); lfo.start(); nodes.push(lfo);
+  }
+  if (type === "heartbeat_distorted") {
+    function beat(dl) {
+      [0, 0.15].forEach(function(off) {
+        var b = ctx.createBuffer(1, ctx.sampleRate*0.12, ctx.sampleRate), d = b.getChannelData(0);
+        for (var i = 0; i < d.length; i++) { var t = i/ctx.sampleRate; d[i] = Math.sin(2*Math.PI*60*t)*Math.exp(-t*25)*0.8; }
+        var s = ctx.createBufferSource(); s.buffer = b;
+        var dist = ctx.createWaveShaper(), cv = new Float32Array(256);
+        for (var i = 0; i < 256; i++) { var x = i*2/256-1; cv[i] = Math.tanh(x*3); } dist.curve = cv;
+        var g = ctx.createGain(); g.gain.value = 0.48;
+        s.connect(dist); dist.connect(g); g.connect(master); s.start(ctx.currentTime+dl+off); nodes.push(s);
+      });
+    }
+    function schedBeat() { for(var i=0;i<4;i++) beat(i*0.88); timers.push(setTimeout(schedBeat,3500)); }
+    schedBeat();
+    mkOsc(35, "sine", 0.18);
+  }
+  if (type === "reversed_choir") {
+    [220,277,330,415,494,554].forEach(function(fr, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = i%2===0 ? "sine" : "triangle"; o.frequency.value = fr + Math.random()*8-4;
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.055-i*0.004, ctx.currentTime+4+i*0.5);
+      g.gain.linearRampToValueAtTime(0.02, ctx.currentTime+10);
+      g.gain.linearRampToValueAtTime(0.055, ctx.currentTime+16);
+      o.connect(g); g.connect(master); o.start(); nodes.push(o);
+    });
+    mkFilt(mkNoise(6,true), "bandpass", 3000, 2, 0.02);
+  }
+  if (type === "blizzard") {
+    [80,120,160,200].forEach(function(fr, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(fr, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(fr*1.4, ctx.currentTime+6);
+      o.frequency.linearRampToValueAtTime(fr*0.7, ctx.currentTime+12);
+      g.gain.value = 0.04-i*0.008; o.connect(g); g.connect(master); o.start(); nodes.push(o);
+    });
+    mkFilt(mkNoise(4,true), "bandpass", 800, 1, 0.06);
+    function crack() {
+      var b = ctx.createBuffer(1, ctx.sampleRate*0.05, ctx.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*0.005));
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var g = ctx.createGain(); g.gain.value = 0.3; s.connect(g); g.connect(master); s.start(); nodes.push(s);
+      timers.push(setTimeout(crack, 3500+Math.random()*4000));
+    } crack();
+  }
+  if (type === "forest_dark") {
+    [55,82,110].forEach(function(fr,i){ mkOsc(fr,"sine",0.06-i*0.015); });
+    mkFilt(mkNoise(4,true), "bandpass", 600, 1.5, 0.05);
+    mkFilt(mkNoise(2,true), "lowpass", 300, null, 0.04);
+    function creak() {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(200+Math.random()*100, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(80, ctx.currentTime+0.4);
+      g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.08, ctx.currentTime+0.05);
+      g.gain.linearRampToValueAtTime(0, ctx.currentTime+0.5);
+      o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime+0.6); nodes.push(o);
+      timers.push(setTimeout(creak, 4000+Math.random()*6000));
+    } creak();
+  }
+  if (type === "sea_storm") {
+    var s = mkNoise(4,true);
+    var lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 0.15; lg.gain.value = 0.06; lfo.connect(lg);
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = "lowpass"; f.frequency.value = 400; g.gain.value = 0.1;
+    s.connect(f); f.connect(g); g.connect(master); lg.connect(g.gain); lfo.start(); nodes.push(lfo);
+    function horn() {
+      var o = ctx.createOscillator(), g2 = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 80;
+      g2.gain.setValueAtTime(0, ctx.currentTime); g2.gain.linearRampToValueAtTime(0.12, ctx.currentTime+0.5);
+      g2.gain.linearRampToValueAtTime(0.1, ctx.currentTime+2.5); g2.gain.linearRampToValueAtTime(0, ctx.currentTime+3.5);
+      o.connect(g2); g2.connect(master); o.start(); o.stop(ctx.currentTime+4); nodes.push(o);
+      timers.push(setTimeout(horn, 9000+Math.random()*5000));
+    } setTimeout(horn, 2000);
+    mkOsc(120, "sine", 0.03);
+  }
+  if (type === "village_wind") {
+    [60,95,130].forEach(function(fr,i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(fr, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(fr*1.5, ctx.currentTime+8);
+      o.frequency.linearRampToValueAtTime(fr, ctx.currentTime+16);
+      g.gain.value = 0.05-i*0.01; o.connect(g); g.connect(master); o.start(); nodes.push(o);
+    });
+    mkFilt(mkNoise(4,true), "highpass", 1500, null, 0.03);
+    function door() {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(300, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(150, ctx.currentTime+0.6);
+      g.gain.setValueAtTime(0.05, ctx.currentTime); g.gain.linearRampToValueAtTime(0, ctx.currentTime+0.8);
+      o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime+0.9); nodes.push(o);
+      timers.push(setTimeout(door, 7000+Math.random()*8000));
+    } setTimeout(door, 3000);
+  }
+  if (type === "train_ghost") {
+    [30,50,70].forEach(function(fr){ mkOsc(fr,"sawtooth",0.06); });
+    mkFilt(mkNoise(4,true), "lowpass", 200, null, 0.05);
+    function whistle() {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(900, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(750, ctx.currentTime+1.5);
+      g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(0.07, ctx.currentTime+0.1);
+      g.gain.linearRampToValueAtTime(0, ctx.currentTime+2);
+      o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime+2.2); nodes.push(o);
+      timers.push(setTimeout(whistle, 12000+Math.random()*8000));
+    } setTimeout(whistle, 4000);
+    function tick() {
+      var b = ctx.createBuffer(1, ctx.sampleRate*0.02, ctx.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*0.003));
+      var s = ctx.createBufferSource(); s.buffer = b;
+      var g = ctx.createGain(); g.gain.value = 0.15; s.connect(g); g.connect(master); s.start(); nodes.push(s);
+      timers.push(setTimeout(tick, 1000));
+    } tick();
+  }
+
+  return {
+    setVol: function(v) { master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(v, ctx.currentTime+1); },
+    stop: function() {
+      master.gain.linearRampToValueAtTime(0, ctx.currentTime+2);
+      timers.forEach(function(t){ try{ t.c ? t.c() : clearTimeout(t); } catch(e){} });
+      nodes.forEach(function(n){ try{ n.stop ? n.stop() : n.disconnect && n.disconnect(); } catch(e){} });
+      setTimeout(function(){ try{ ctx.close(); } catch(e){} }, 2600);
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════
+var particleElements = [];
+function clearParticles() {
+  particleElements.forEach(function(el){ if(el.parentNode) el.parentNode.removeChild(el); });
+  particleElements = [];
+}
+function spawnParticles(type) {
+  clearParticles();
+  if (!type) return;
+  var layer = document.getElementById("particle-layer");
+  var cfg = {
+    snow: {n:40, minSz:2, maxSz:5, minSpd:8, maxSpd:18, color:"rgba(220,240,255,{a})", minA:0.3, maxA:0.7},
+    ash:  {n:25, minSz:1, maxSz:3, minSpd:12, maxSpd:25, color:"rgba(150,130,110,{a})", minA:0.15, maxA:0.4},
+    rain: {n:50, minSz:1, maxSz:2, minSpd:2, maxSpd:6, color:"rgba(160,180,220,{a})", minA:0.2, maxA:0.5}
+  }[type];
+  if (!cfg) return;
+  for (var i = 0; i < cfg.n; i++) {
+    var el = document.createElement("div");
+    el.className = "particle";
+    var sz = cfg.minSz + Math.random()*(cfg.maxSz-cfg.minSz);
+    var dur = cfg.minSpd + Math.random()*(cfg.maxSpd-cfg.minSpd);
+    var alpha = cfg.minA + Math.random()*(cfg.maxA-cfg.minA);
+    var col = cfg.color.replace("{a}", alpha.toFixed(2));
+    el.style.cssText = "left:"+((Math.random()*110-5))+"%;"
+      + "width:"+sz+"px;"
+      + "height:"+(type==="rain"?(6+Math.random()*8)+"px":sz+"px")+";"
+      + "background:"+col+";"
+      + "border-radius:"+(type==="rain"?"1px":"50%")+";"
+      + "animation-duration:"+dur+"s;"
+      + "animation-delay:"+(-Math.random()*20)+"s;";
+    layer.appendChild(el);
+    particleElements.push(el);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// BLOOD DRIPS
+// ═══════════════════════════════════════════════
+function spawnDrip() {
+  var el = document.createElement("div");
+  el.className = "blood-drip";
+  var h = 25 + Math.random()*80;
+  var dur = 3 + Math.random()*5;
+  el.style.cssText = "left:"+(Math.random()*100)+"%;height:"+h+"px;animation-duration:"+dur+"s;";
+  document.body.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, (dur+0.8)*1000);
+}
+setInterval(function(){ spawnDrip(); }, 3000 + Math.random()*3500);
+spawnDrip();
+
+// ═══════════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════════
+var dot = document.getElementById("cur-dot");
+var ring = document.getElementById("cur-ring");
+document.addEventListener("mousemove", function(e) {
+  dot.style.display = "block"; ring.style.display = "block";
+  dot.style.left = e.clientX+"px"; dot.style.top = e.clientY+"px";
+  ring.style.left = e.clientX+"px"; ring.style.top = e.clientY+"px";
+});
+document.addEventListener("mouseover", function(e) {
+  if (e.target && e.target.closest && e.target.closest("button,a")) ring.style.width = "44px", ring.style.height = "44px";
+});
+document.addEventListener("mouseout", function(e) {
+  if (e.target && e.target.closest && e.target.closest("button,a")) ring.style.width = "28px", ring.style.height = "28px";
+});
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg) {
+  var wrap = document.getElementById("toast-wrap");
+  var el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = "<span style='color:var(--red-dim);margin-right:7px'>✦</span>" + msg;
+  wrap.appendChild(el);
+  setTimeout(function(){ el.classList.add("out"); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 400); }, 2700);
+}
+
+// ═══════════════════════════════════════════════
+// TYPEWRITER
+// ═══════════════════════════════════════════════
+function startTypewriter(text, elId) {
+  if (state.twInterval) clearInterval(state.twInterval);
+  var i = 0;
+  state.twText = ""; state.twDone = false;
+  state.twInterval = setInterval(function() {
+    i++;
+    state.twText = text.slice(0, i);
+    var el = document.getElementById(elId);
+    if (el) el.innerHTML = esc(state.twText) + '<span class="tw-cur"></span>';
+    if (i >= text.length) {
+      clearInterval(state.twInterval); state.twInterval = null; state.twDone = true;
+      if (el) el.innerHTML = esc(text);
+    }
+  }, 14);
+}
+function skipTypewriter(text, elId) {
+  if (state.twInterval) { clearInterval(state.twInterval); state.twInterval = null; }
+  state.twText = text; state.twDone = true;
+  var el = document.getElementById(elId);
+  if (el) el.innerHTML = esc(text);
+}
+
+// ═══════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerRunning = true;
+  state.timerInterval = setInterval(function() {
+    if (state.timerSecs <= 0) { clearInterval(state.timerInterval); state.timerRunning = false; render(); return; }
+    state.timerSecs--;
+    var el = document.getElementById("timer-clock");
+    if (el) { el.textContent = fmtTime(state.timerSecs); el.className = "timer-clock" + (state.timerRunning && state.timerSecs <= 30 ? " warn" : ""); }
+  }, 1000);
+}
+function stopTimer() { clearInterval(state.timerInterval); state.timerRunning = false; render(); }
+function resetTimer() { stopTimer(); state.timerSecs = state.timerPreset || 0; render(); }
+function setPreset(s) { state.timerPreset = s; state.timerSecs = s; stopTimer(); startTimer(); render(); }
+function fmtTime(s) { return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+
+// ═══════════════════════════════════════════════
+// REVEAL HOLD
+// ═══════════════════════════════════════════════
+function startReveal() {
+  if (state.revealed) return;
+  state.revealing = true; state.revealPct = 0; state.revStartTime = Date.now();
+  function tick() {
+    var pct = Math.min(((Date.now()-state.revStartTime)/2000)*100, 100);
+    state.revealPct = pct;
+    var fill = document.getElementById("reveal-fill");
+    var txt = document.getElementById("reveal-text");
+    var prog = document.getElementById("reveal-prog-fill");
+    var progV = document.getElementById("reveal-prog-val");
+    if (fill) fill.style.width = pct + "%";
+    if (prog) prog.style.width = pct + "%";
+    if (progV) progV.textContent = Math.round(pct) + "%";
+    if (txt) txt.textContent = Math.round(pct) + "% — gedrückt halten…";
+    if (pct < 100) { state.rafId = requestAnimationFrame(tick); }
+    else { state.revealed = true; state.revealing = false; showToast("Die Wahrheit wurde enthüllt."); render(); }
+  }
+  state.rafId = requestAnimationFrame(tick);
+}
+function cancelReveal() {
+  if (state.revealed) return;
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  state.revealing = false; state.revealPct = 0;
+  var fill = document.getElementById("reveal-fill");
+  var txt = document.getElementById("reveal-text");
+  if (fill) fill.style.width = "0%";
+  if (txt) txt.textContent = "Die Wahrheit enthüllen — 2 Sekunden halten";
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function esc(s) { return s ? s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;") : ""; }
+function h(tag, attrs, children) {
+  var parts = ["<" + tag];
+  for (var k in attrs) {
+    if (attrs[k] != null && attrs[k] !== false) parts.push(k + '="' + String(attrs[k]).replace(/"/g,"&quot;") + '"');
+  }
+  parts.push(">");
+  if (children) parts.push(Array.isArray(children) ? children.join("") : children);
+  parts.push("</" + tag + ">");
+  return parts.join("");
+}
+
+// ═══════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════
+function pickStory(id) {
+  var s = STORIES.find(function(x){ return x.id === id; });
+  if (!s) return;
+  state.story = s; state.screen = "role";
+  state.hints = []; state.revealed = false; state.revealPct = 0;
+  state.counts = {ja:0,nein:0,irr:0}; state.revealing = false;
+  // Preload bg
+  var img = new Image();
+  img.onload = function() {
+    document.getElementById("story-bg").style.backgroundImage = "url("+s.bg+")";
+    document.getElementById("story-bg").classList.add("show");
+  };
+  img.src = s.bg;
+  render();
+}
+function pickRole(role) {
+  state.role = role; state.screen = "game";
+  if (state.audio) { state.audio.stop(); state.audio = null; }
+  try { state.audio = createAudio(state.story.musicType); state.musicOn = true; } catch(e) { state.musicOn = false; }
+  if (!state.played.includes(state.story.id)) state.played.push(state.story.id);
+  render();
+  setTimeout(function() { startTypewriter(state.story.riddle, "riddle-text"); }, 100);
+  spawnParticles(state.story.particle);
+}
+function goBack() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  state.speaking = false;
+  if (state.screen === "game") {
+    if (state.audio) { state.audio.stop(); state.audio = null; state.musicOn = false; }
+    clearParticles();
+    state.screen = "role";
+  } else if (state.screen === "role") {
+    state.screen = "list"; state.story = null;
+    document.getElementById("story-bg").classList.remove("show");
+  }
+  render();
+}
+function toggleMute() {
+  if (!state.audio) return;
+  if (state.muted) { state.audio.setVol(0.15); state.muted = false; showToast("Musik an"); }
+  else { state.audio.setVol(0); state.muted = true; showToast("Musik stummgeschaltet"); }
+  render();
+}
+function toggleSpeech() {
+  if (state.speaking) { window.speechSynthesis.cancel(); state.speaking = false; render(); return; }
+  var u = new SpeechSynthesisUtterance(state.story.riddle);
+  u.lang = "de-DE"; u.pitch = 0.4; u.rate = 0.75;
+  u.onend = function(){ state.speaking = false; render(); };
+  u.onerror = function(){ state.speaking = false; render(); };
+  window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  state.speaking = true; showToast("Eerie Voice aktiviert…"); render();
+}
+function revealHint(i) {
+  if (state.hints.includes(i)) return;
+  state.hints.push(i); showToast("Hinweis " + (i+1) + " aufgedeckt"); render();
+}
+function incrementCount(key) {
+  state.counts[key]++; showToast({ja:"Ja",nein:"Nein",irr:"Irrelevant"}[key] + "!"); render();
+}
+function resetCounts() { state.counts = {ja:0,nein:0,irr:0}; showToast("Zähler zurückgesetzt"); render(); }
+function setFilter(f) { state.filter = f; render(); }
+// expose globally for onclick
+window.pickStory=pickStory; window.pickRole=pickRole; window.goBack=goBack;
+window.toggleMute=toggleMute; window.toggleSpeech=toggleSpeech;
+window.revealHint=revealHint; window.incrementCount=incrementCount; window.resetCounts=resetCounts;
+window.setFilter=setFilter; window.startReveal=startReveal; window.cancelReveal=cancelReveal;
+window.startTimer=startTimer; window.stopTimer=stopTimer; window.resetTimer=resetTimer; window.setPreset=setPreset;
+window.skipTw=function(){ if(state.story) skipTypewriter(state.story.riddle,"riddle-text"); };
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function render() {
+  var app = document.getElementById("app");
+  var s = state;
+  var total = s.counts.ja + s.counts.nein + s.counts.irr;
+  var allEnvTypes = ["all"].concat([...new Set(STORIES.map(function(x){return x.envType;}))]);
+  var filtered = s.filter === "all" ? STORIES : STORIES.filter(function(x){ return x.envType===s.filter; });
+
+  var header = '<header class="header">'
+    + '<div class="hdr-ornament"><div class="sigil"><div class="sigil-inner"></div></div></div>'
+    + '<h1 class="logo">Night<em>fall</em> Riddles</h1>'
+    + '<p class="logo-sub">Schwarze Geschichten &nbsp;·&nbsp; Eine Nacht voller Dunkelheit</p>'
+    + '<p class="logo-tagline">Nur Fragen führen zur Wahrheit — wenn es überhaupt eine gibt.</p>'
+    + '<div class="hdr-drop"></div>'
+    + '</header>';
+
+  var content = "";
+
+  // ── LIST ──
+  if (s.screen === "list") {
+    var filterBtns = allEnvTypes.map(function(t) {
+      return '<button class="filter-btn'+(s.filter===t?" active":"")+'" onclick="setFilter(\''+t+'\')">'+(ENV_LABELS[t]||t)+'</button>';
+    }).join("");
+    var cards = filtered.map(function(st, idx) {
+      var pips = "";
+      for (var i=0;i<10;i++) pips += '<div class="diff-pip'+(i<st.difficulty?" on":"")+'"></div>';
+      return '<div class="story-card" onclick="pickStory('+st.id+')">'
+        + '<div class="sc-bg" style="background-image:url('+st.bg+')"></div>'
+        + '<div class="sc-overlay"></div>'
+        + '<div class="sc-inner">'
+        + '<div class="sc-left">'
+        + '<div class="sc-meta">'
+        + '<span class="sc-num">Nr.'+String(st.id).padStart(2,"0")+'</span>'
+        + '<span class="sc-env-tag">'+st.envIcon+' '+esc(st.env)+'</span>'
+        + (s.played.includes(st.id)?'<span class="sc-played">✓ gespielt</span>':'')
+        + '</div>'
+        + '<div class="sc-title">'+esc(st.title)+'</div>'
+        + '<div class="sc-teaser">'+esc(st.teaser)+'</div>'
+        + '</div>'
+        + '<div class="sc-right">'
+        + '<span class="diff-num">'+st.difficulty+'</span>'
+        + '<span class="diff-lbl">Stufe</span>'
+        + '<div class="diff-pips">'+pips+'</div>'
+        + '</div></div>'
+        + '<div class="sc-foot"><span class="sc-ambience">♪ '+esc(st.ambience)+'</span></div>'
+        + '<div class="sc-line"></div>'
+        + '</div>';
+    }).join("");
+    content = '<div class="fade-up">'
+      + '<div class="filter-bar"><span class="filter-lbl">Umgebung:</span>'+filterBtns+'</div>'
+      + '<div class="list-head"><span>— '+filtered.length+' Geschichte'+(filtered.length!==1?"n":"")+'</span><span>'+s.played.length+'/'+STORIES.length+' gespielt</span></div>'
+      + cards
+      + '<div class="page-footer"><div class="footer-orn">✦ ✦ ✦</div>Nightfall Riddles · Nur für tapfere Seelen</div>'
+      + '</div>';
+  }
+
+  // ── ROLE SELECT ──
+  if (s.screen === "role" && s.story) {
+    var st = s.story;
+    var idx = STORIES.findIndex(function(x){return x.id===st.id;});
+    content = '<div class="fade-up">'
+      + '<button class="back-btn" onclick="goBack()">← Zurück</button>'
+      + '<span class="eyebrow">Geschichte '+(idx+1)+' von '+STORIES.length+'</span>'
+      + '<div class="panel-title">'+esc(st.title)+'</div>'
+      + '<p class="panel-teaser">'+esc(st.teaser)+'</p>'
+      + '<div class="env-badge"><span style="font-size:1.1rem">'+st.envIcon+'</span>'+esc(st.env)+' · '+esc(st.ambience)+'</div>'
+      + '<div class="panel-rule"></div>'
+      + '<p class="role-intro">Wähle deine Rolle für diese Nacht</p>'
+      + '<div class="role-grid">'
+      + '<button class="role-card" onclick="pickRole(\'detective\')">'
+      + '<span class="role-icon">🔍</span><span class="role-name">Detektiv</span>'
+      + '<span class="role-desc">Du hörst das Rätsel. Du siehst nicht die Wahrheit. Du musst fragen — und fragen — und fragen.</span>'
+      + '</button>'
+      + '<button class="role-card" onclick="pickRole(\'gm\')">'
+      + '<span class="role-icon">☽</span><span class="role-name">Spielmacher</span>'
+      + '<span class="role-desc">Du trägst das Wissen. Du führst durch die Dunkelheit. Nur du weißt, was wirklich geschah.</span>'
+      + '</button></div></div>';
+  }
+
+  // ── GAME ──
+  if (s.screen === "game" && s.story) {
+    var st = s.story;
+    var musicWidget = s.musicOn
+      ? '<div class="music-widget"><div class="music-bars"><div class="mbar" style="height:5px"></div><div class="mbar" style="height:9px"></div><div class="mbar" style="height:7px"></div><div class="mbar" style="height:12px"></div><div class="mbar" style="height:5px"></div></div><span>'+esc(st.ambience)+'</span></div>'
+      : "";
+
+    // Stats banner (GM)
+    var statsBanner = "";
+    if (s.role === "gm") {
+      statsBanner = '<div class="stats-banner d1">'
+        + ['<span style="color:#4a8a4a">Ja</span>','<span style="color:var(--red)">Nein</span>','<span style="color:#8a8020">Irrelevant</span>','<span>Gesamt</span>'].map(function(lbl, i) {
+          var vals = [s.counts.ja, s.counts.nein, s.counts.irr, total];
+          return '<div class="stat-block"><span class="stat-val">'+vals[i]+'</span><span class="stat-lbl">'+lbl+'</span></div>';
+        }).join("") + '</div>';
+    }
+
+    // Hints
+    var hintItems = (st.hints||[]).map(function(h, i) {
+      var rev = s.hints.includes(i);
+      return '<li class="hint-item'+(rev?" revealed":"")+'" onclick="revealHint('+i+')">'
+        + '<span class="hint-marker">'+(rev?"—":"?")+'</span>'
+        + (rev ? esc(h) : "Hinweis "+(i+1)+" — klicken zum Aufdecken")
+        + '</li>';
+    }).join("");
+
+    // GM tools
+    var gmTools = "";
+    if (s.role === "gm") {
+      var timerClass = "timer-clock" + (s.timerRunning && s.timerSecs <= 30 ? " warn" : "");
+      gmTools = '<div class="d4">'
+        // Timer
+        + '<div class="sec-sep">Rundenzeit</div>'
+        + '<div class="round-timer">'
+        + '<div><div class="timer-lbl">Zeitvorgabe</div>'
+        + '<div class="timer-presets">'
+        + [180,300,600].map(function(sec){ return '<button class="preset-btn'+(s.timerPreset===sec?" sel":"")+'" onclick="setPreset('+sec+')">'+(sec/60)+' Min</button>'; }).join("")
+        + '</div></div>'
+        + '<div id="timer-clock" class="'+timerClass+'">'+fmtTime(s.timerSecs)+'</div>'
+        + '<div class="timer-controls">'
+        + '<button class="timer-btn" onclick="'+(s.timerRunning?"stopTimer":"startTimer")+'()">'+(s.timerRunning?"⏸":"▶")+'</button>'
+        + '<button class="timer-btn" onclick="resetTimer()">↺</button>'
+        + '</div></div>'
+        // Counters
+        + '<div class="sec-sep">Fragen beantworten</div>'
+        + '<div class="ctr-grid">'
+        + [["ja","ctr-ja","Ja"],["nein","ctr-nein","Nein"],["irr","ctr-irr","Irrelevant"]].map(function(c){
+          return '<button class="ctr-btn '+c[1]+'" onclick="incrementCount(\''+c[0]+'\')">'
+            + '<span class="ctr-num">'+s.counts[c[0]]+'</span><span class="ctr-name">'+c[2]+'</span></button>';
+        }).join("")
+        + '</div>'
+        + '<div class="ctr-foot"><span class="ctr-total">'+total+' Fragen gestellt</span>'
+        + '<button class="ctr-reset" onclick="resetCounts()">zurücksetzen</button></div>'
+        // Reveal
+        + '<div class="sec-sep">Auflösung</div>'
+        + '<div class="timer-section">'
+        + (s.revealing ? '<div class="prog-wrap"><div class="prog-row"><span>Enthüllungsfortschritt</span><span id="reveal-prog-val">'+Math.round(s.revealPct)+'%</span></div><div class="prog-track"><div id="reveal-prog-fill" class="prog-fill" style="width:'+s.revealPct+'%"></div></div></div>' : "")
+        + (!s.revealed
+          ? '<button class="reveal-btn" onmousedown="startReveal()" onmouseup="cancelReveal()" onmouseleave="cancelReveal()" ontouchstart="startReveal()" ontouchend="cancelReveal()">'
+            + '<div id="reveal-fill" class="reveal-fill" style="width:'+s.revealPct+'%"></div>'
+            + '<span>☽</span><span id="reveal-text" class="reveal-btn-text">'+(s.revealing?Math.round(s.revealPct)+"% — gedrückt halten…":"Die Wahrheit enthüllen — 2 Sekunden halten")+'</span>'
+            + '</button>'
+          : '<div class="solution-box"><span class="solution-eyebrow">— Die vollständige Wahrheit —</span><p class="solution-text">'+esc(st.solution)+'</p></div>')
+        + '</div></div>';
+    }
+
+    content = '<div class="fade-up">'
+      + '<button class="back-btn" onclick="goBack()">← Rolle wechseln</button>'
+      + '<div class="game-top">'
+      + '<div><span class="eyebrow">'+(s.role==="detective"?"✦ Detektiv":"✦ Spielmacher")+'</span>'
+      + '<div class="panel-title">'+esc(st.title)+'</div></div>'
+      + musicWidget + '</div>'
+      + '<div class="env-strip d1"><span style="font-size:1.1rem">'+st.envIcon+'</span><span>Umgebung: '+esc(st.env)+'</span></div>'
+      + statsBanner
+      + '<div class="riddle-box d2"><div class="riddle-bq">"</div>'
+      + '<p id="riddle-text" class="riddle-text">'+esc(st.riddle)+'</p>'
+      + '<div class="riddle-foot"><span class="riddle-diff">Schwierigkeit '+st.difficulty+'/10</span><span class="riddle-env">'+st.envIcon+' '+esc(st.env)+'</span></div>'
+      + '</div>'
+      + '<div class="action-row d3">'
+      + (s.role==="detective"
+        ? '<button class="act-btn'+(s.speaking?" active":"")+'" onclick="toggleSpeech()">'
+          + '<div class="act-btn-inner"><div class="act-dot"></div><span>'+(s.speaking?"Stimme stoppen":"Eerie Voice")+'</span></div></button>'
+        : "")
+      + '<button class="act-btn'+(s.muted?" dim":"")+'" onclick="toggleMute()">'
+        + '<div class="act-btn-inner"><span>'+(s.muted?"♪ Musik an":"♪ Stummschalten")+'</span></div></button>'
+      + (!s.twDone
+        ? '<button class="act-btn dim" onclick="skipTw()"><div class="act-btn-inner"><span>Text überspringen</span></div></button>'
+        : "")
+      + '</div>'
+      + '<div class="hint-box d3"><div class="hint-header">'
+      + '<span class="hint-title">'+(s.role==="detective"?"— Hinweise aufdecken —":"— Hinweise freigeben —")+'</span>'
+      + '<span class="hint-count">'+s.hints.length+'/'+(st.hints||[]).length+'</span>'
+      + '</div><ul>'+hintItems+'</ul></div>'
+      + gmTools
+      + '<div style="height:70px"></div>'
+      + '</div>';
+  }
+
+  app.innerHTML = '<div class="container">' + header + content + '</div>';
+}
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
